@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語教學備課系統整合首頁｜TCSL / TCFL 備課中樞</title>
+  <!-- 載入 Tailwind CSS 與 Noto Serif TC / Noto Sans TC / Inter 字體 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    // 配置暖調學術編輯風格設計權杖（Design Tokens）
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            parchment: '#F3EFE8',
+            indigoDeep: '#1E3A5F',
+            indigoDark: '#142842',
+            terracotta: '#C86D2D',
+            terracottaLight: '#FDF3EC',
+            pineAccent: '#1B4332',
+            inkPrimary: '#1F2937',
+            inkMuted: '#5A6577',
+            hairline: '#E2DDD4'
+          },
+          fontFamily: {
+            serifTc: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sansTc: ['"Noto Sans TC"', '"Inter"', 'sans-serif']
+          },
+          boxShadow: {
+            editorial: '0 4px 20px -2px rgba(30, 58, 95, 0.06), 0 1px 3px 0 rgba(31, 41, 55, 0.04)',
+            editorialHover: '0 12px 28px -4px rgba(30, 58, 95, 0.12), 0 4px 8px -2px rgba(200, 109, 45, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 確保自適應捲動與細緻的編輯器排版感 */
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #FAF8F5;
+      color: #1F2937;
+    }
+    .editorial-grid-bg {
+      background-image: radial-gradient(#D8D1C5 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+    @keyframes btnPulseRing {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(200, 109, 45, 0.45); }
+      70% { transform: scale(1.02); box-shadow: 0 0 0 8px rgba(200, 109, 45, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 109, 45, 0); }
+    }
+    .btn-react-pulse {
+      animation: btnPulseRing 0.45s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-ivory text-inkPrimary min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-indigoDeep">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigoDeep text-ivory flex items-center justify-center font-serifTc font-bold text-lg shadow-sm shrink-0" aria-hidden="true">
+          華
+        </div>
+        <div class="truncate">
+          <span class="font-serifTc font-bold text-base sm:text-lg text-indigoDeep tracking-tight">華語備課中樞</span>
+          <span class="hidden md:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-parchment text-inkMuted border border-hairline">
+            GitHub Pages + Streamlit Cloud 整合入口
+          </span>
+        </div>
+      </div>
+
+      <!-- 快捷操作按鈕 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="toggleGuideBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="guidePanel"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-hairline bg-white hover:bg-parchment active:scale-[0.97] text-indigoDeep transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="toggleGuideLabel">使用說明</span>
+        </button>
+        <button
+          id="openAllConfigBtn"
+          type="button"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-indigoDeep hover:bg-indigoDark active:scale-[0.97] text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>網址／匯入匯出</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 即時通知堆疊區（取代 alert()） -->
+  <div id="toastStack" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full sm:w-auto pointer-events-none"></div>
+
+  <!-- 主內容區 -->
+  <main class="flex-1">
+    <!-- 首頁主視覺（Hero Section） -->
+    <section class="editorial-grid-bg border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracottaLight border border-terracotta/30 text-terracotta text-xs sm:text-sm font-semibold">
+              <span>第二語言華語教學（L2 Mandarin）智慧備課工作流</span>
+            </div>
+            <h1 class="font-serifTc font-bold text-2xl sm:text-4xl lg:text-[2.65rem] text-indigoDeep leading-tight">
+              華語教學備課系統整合首頁
+            </h1>
+            <p class="text-inkMuted text-sm sm:text-base leading-relaxed max-w-3xl">
+              整合 <strong>8 項</strong> 課堂備課與 L2 學習痛點輔助工具。前端互動工具部署於 <strong>GitHub Pages</strong>，語料分析、視覺生成與比對應用串接 <strong>Streamlit Cloud</strong>；支援自訂部署網址儲存於瀏覽器本機，亦可直接在首頁體驗內建備課沙盒預覽。
+            </p>
+          </div>
+
+          <!-- 備課概況摘要卡 -->
+          <div class="lg:col-span-4">
+            <div class="bg-white rounded-2xl border border-hairline p-5 shadow-editorial space-y-3">
+              <div class="flex items-center justify-between text-xs font-semibold text-inkMuted uppercase tracking-wider">
+                <span>系統模組配置</span>
+                <span class="text-pineAccent bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">8 項工具就緒</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                <div class="p-2.5 rounded-xl bg-parchment border border-hairline/80">
+                  <div class="font-serifTc font-bold text-xl text-indigoDeep" id="statTotal">8</div>
+                  <div class="text-[11px] text-inkMuted mt-0.5">整合工具總數</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-parchment border border-hairline/80">
+                  <div class="font-serifTc font-bold text-xl text-pineAccent" id="statCore">5</div>
+                  <div class="text-[11px] text-inkMuted mt-0.5">基礎必備模組</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-parchment border border-hairline/80">
+                  <div class="font-serifTc font-bold text-xl text-terracotta" id="statAdv">3</div>
+                  <div class="text-[11px] text-inkMuted mt-0.5">進階決勝模組</div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-hairline flex items-center justify-between text-xs text-inkMuted">
+                <span>已自訂網址：<strong id="statCustomUrls" class="text-indigoDeep">0 / 8</strong></span>
+                <button id="resetAllUrlsBtn" type="button" class="text-terracotta hover:underline active:scale-[0.97] font-medium cursor-pointer">
+                  重設所有預設連結
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 可折疊：GitHub Pages 與 Streamlit Cloud 串接設定說明 -->
+        <div id="guidePanel" class="mt-6 hidden">
+          <div class="bg-white rounded-2xl border border-indigoDeep/20 p-5 sm:p-6 shadow-editorial">
+            <div class="flex items-start justify-between gap-4 pb-3 border-b border-hairline">
+              <div>
+                <h2 class="font-serifTc font-bold text-lg text-indigoDeep">GitHub Pages 與 Streamlit Cloud 串接設定說明</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1">
+                  本首頁採用純前端架構，可直接放置於 GitHub Repository 啟用 GitHub Pages；所有工具連結皆可透過卡片或「網址管理」即時修改並自動保存於 <code class="px-1.5 py-0.5 rounded bg-parchment text-indigoDeep">localStorage</code>。
+                </p>
+              </div>
+              <button id="closeGuideBtn" type="button" class="p-2 rounded-xl text-inkMuted hover:bg-parchment hover:text-inkPrimary cursor-pointer" aria-label="關閉說明">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl bg-ivory border border-hairline space-y-1.5">
+              <div class="font-bold text-indigoDeep">1. GitHub HTML 應用部署</div>
+              <p class="text-inkMuted leading-relaxed">
+                若已將獨立 HTML 工具部署至 GitHub Pages，可直接填入 <code class="text-indigoDeep">https://&lt;帳號或組織&gt;.github.io/...</code> 網址；目前預設連結均為可實際開啟的既有華語教學與辭典／語料資源網站。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-ivory border border-hairline space-y-1.5">
+              <div class="font-bold text-terracotta">2. Streamlit Cloud 應用串接</div>
+              <p class="text-inkMuted leading-relaxed">
+                若已將 Python 工具部署至 Streamlit Community Cloud，可填入 <code class="text-indigoDeep">https://&lt;app-name&gt;.streamlit.app</code> 連結；未自訂時則會連至既有國教院、教育部或語料庫查詢入口。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-ivory border border-hairline space-y-1.5">
+              <div class="font-bold text-pineAccent">3. 內建互動沙盒預覽</div>
+              <p class="text-inkMuted leading-relaxed">
+                點選每張卡片的「<strong>沙盒預覽</strong>」可直接測試提示詞生成、比對或辨析草稿，點選「<strong>開啟工具 ↗</strong>」或 Modal 內「<strong>在新分頁開啟</strong>」則會連至對應的有效網址。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 篩選與搜尋工具列 -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-4 rounded-2xl border border-hairline shadow-sm">
+        <!-- 分類篩選標籤 -->
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="備課工具分類">
+          <button
+            type="button"
+            data-filter="all"
+            aria-pressed="true"
+            class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-[0.97] bg-indigoDeep text-white cursor-pointer"
+          >
+            全部工具 (8)
+          </button>
+          <button
+            type="button"
+            data-filter="core"
+            aria-pressed="false"
+            class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-[0.97] bg-parchment text-inkPrimary hover:bg-hairline/70 cursor-pointer"
+          >
+            基礎必備 5 項
+          </button>
+          <button
+            type="button"
+            data-filter="advanced"
+            aria-pressed="false"
+            class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-[0.97] bg-parchment text-inkPrimary hover:bg-hairline/70 cursor-pointer"
+          >
+            進階決勝 3 項
+          </button>
+        </div>
+
+        <!-- 關鍵字搜尋框與一鍵清除 -->
+        <div class="flex items-center gap-2 w-full md:w-96">
+          <div class="relative flex-1">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="搜尋工具名稱、技能、痛點或網址…"
+              class="w-full pl-10 pr-9 py-2 rounded-xl border border-hairline bg-ivory text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:ring-2 focus:ring-indigoDeep/30 focus:border-indigoDeep transition"
+            />
+            <svg class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <button
+              id="clearSearchBtn"
+              type="button"
+              aria-label="清除搜尋關鍵字"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-lg text-xs font-bold text-inkMuted hover:bg-parchment hover:text-indigoDeep active:scale-[0.95] cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+          <span id="filterCountBadge" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-parchment text-indigoDeep border border-hairline shrink-0">
+            顯示 8 項
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 工具卡片網格區 -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+      <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <!-- 由 JavaScript 動態渲染 8 項工具卡片 -->
+      </div>
+
+      <!-- 無搜尋結果提示 -->
+      <div id="emptyState" class="hidden text-center py-14 bg-white rounded-2xl border border-hairline mt-4">
+        <p class="font-serifTc font-bold text-lg text-indigoDeep">找不到符合條件的備課工具</p>
+        <p class="text-sm text-inkMuted mt-1">請嘗試清除搜尋關鍵字或切換分類標籤。</p>
+        <button id="clearFilterBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-indigoDeep text-white text-sm font-medium hover:bg-indigoDark cursor-pointer">
+          顯示全部 8 項工具
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾（嚴格不包含任何姓名、學號、作者或個人版權標註） -->
+  <footer class="bg-parchment border-t border-hairline py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-inkMuted">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-pineAccent"></span>
+        <span>華語教學備課系統整合首頁 · TCSL / TCFL 教學資源入口</span>
+      </div>
+      <div>
+        <span>支援 GitHub Pages 靜態部署與 Streamlit Cloud 應用串接</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 互動沙盒預覽 Modal -->
+  <div id="sandboxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-indigoDark/50 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-ivory w-full max-w-2xl rounded-2xl border border-hairline shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-white border-b border-hairline flex items-start justify-between gap-3">
+        <div>
+          <span id="modalBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-parchment text-indigoDeep mb-1">工具編號</span>
+          <h3 id="modalTitle" class="font-serifTc font-bold text-lg sm:text-xl text-indigoDeep">工具名稱</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-hairline text-xs font-semibold text-inkMuted hover:bg-parchment hover:text-inkPrimary active:scale-[0.96] cursor-pointer inline-flex items-center gap-1" aria-label="關閉">
+          <span>✕</span>
+          <span>關閉</span>
+        </button>
+      </div>
+
+      <div id="modalBody" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm">
+        <!-- 動態填入各工具的互動沙盒表單與即時產出結果 -->
+      </div>
+
+      <div class="px-5 py-3.5 bg-white border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+        <button id="copySandboxOutputBtn" type="button" class="px-4 py-2 rounded-xl border border-hairline bg-parchment hover:bg-hairline/70 active:scale-[0.97] text-inkPrimary text-xs sm:text-sm font-semibold transition cursor-pointer">
+          複製提示詞／結果
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="modalOpenTabBtn" type="button" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 active:scale-[0.97] text-white text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 cursor-pointer">
+            <span>在新分頁開啟</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批次網址管理與匯入匯出 Modal -->
+  <div id="urlManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-indigoDark/50 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="urlManagerTitle">
+    <div class="bg-ivory w-full max-w-3xl rounded-2xl border border-hairline shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-white border-b border-hairline flex items-center justify-between gap-3">
+        <div>
+          <h3 id="urlManagerTitle" class="font-serifTc font-bold text-lg sm:text-xl text-indigoDeep">網址管理、重設與 JSON 匯入／匯出</h3>
+          <p class="text-xs text-inkMuted mt-0.5">支援單筆／批次儲存自訂網址、重設所有預設連結，以及匯出／匯入 JSON 設定檔。</p>
+        </div>
+        <button id="closeUrlManagerBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-hairline text-xs font-semibold text-inkMuted hover:bg-parchment hover:text-inkPrimary active:scale-[0.96] cursor-pointer inline-flex items-center gap-1" aria-label="關閉">
+          <span>✕</span>
+          <span>關閉</span>
+        </button>
+      </div>
+
+      <!-- JSON 匯入／匯出操作區 -->
+      <div class="px-5 pt-4 pb-2 flex flex-wrap items-center gap-2 border-b border-hairline/70 bg-parchment/40">
+        <button id="exportJsonBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-hairline bg-white hover:bg-parchment active:scale-[0.97] text-indigoDeep text-xs font-semibold transition cursor-pointer">
+          匯出 JSON
+        </button>
+        <button id="triggerImportJsonBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-hairline bg-white hover:bg-parchment active:scale-[0.97] text-indigoDeep text-xs font-semibold transition cursor-pointer">
+          匯入 JSON
+        </button>
+        <input id="importJsonFileInput" type="file" accept="application/json,.json" class="hidden" />
+        <span id="jsonStatusHint" class="text-[11px] text-inkMuted ml-auto">可備份或分享自訂工具連結</span>
+      </div>
+
+      <div id="urlManagerList" class="p-5 overflow-y-auto space-y-3">
+        <!-- 動態填入 8 項工具的網址輸入列 -->
+      </div>
+
+      <div class="px-5 py-3.5 bg-white border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+        <button id="managerResetBtn" type="button" class="px-3.5 py-2 rounded-xl border border-terracotta/30 text-xs sm:text-sm text-terracotta hover:bg-terracottaLight active:scale-[0.97] font-semibold transition cursor-pointer">
+          重設所有預設連結
+        </button>
+        <button id="saveUrlManagerBtn" type="button" class="px-5 py-2 rounded-xl bg-indigoDeep hover:bg-indigoDark active:scale-[0.97] text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+          儲存全部
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 華語教學備課系統整合首頁核心資料與互動邏輯
+     * 設計原則：
+     * 1. 不含任何個人姓名、學號或個人版權標註。
+     * 2. 完整收錄基礎必備 5 項與進階決勝 3 項（共 8 項）L2 華語備課工具。
+     * 3. 支援 localStorage 持久化儲存自訂 GitHub Pages 與 Streamlit Cloud 網址。
+     * 4. 提供內建互動沙盒預覽，讓教師在首頁即可模擬備課產出。
+     */
+
+    const STORAGE_KEY = 'tcsl_prep_hub_custom_urls_v1';
+
+    const TOOLS_DATA = [
+      {
+        id: 'tool-1',
+        number: '01',
+        category: 'core',
+        categoryLabel: '基礎必備',
+        title: '生詞簡報製作提示詞生成器',
+        subtitle: 'Vocabulary Slide Prompt Generator',
+        platform: 'GitHub HTML',
+        platformStyle: 'bg-indigoDeep/10 text-indigoDeep border-indigoDeep/20',
+        targetSkill: '詞彙教學・語義辨析與例句鷹架',
+        painPoint: '逐一編寫生詞簡報的詞性標註、對比詞與情境例句耗時費力，且難以兼顧不同語言程度學習者的理解負荷。',
+        defaultUrl: 'https://dict.concised.moe.edu.tw/',
+        description: '輸入目標生詞清單、學習者程度（如 TOCFL 入門／基礎／進階）與教學重點，一鍵生成結構化的 AI 簡報大綱與逐頁設計提示詞；預設連結為教育部《國語辭典簡編本》便於查詢詞義與例句。',
+        sandbox: {
+          type: 'vocab-prompt',
+          label1: '目標生詞（以逗號或空白分隔）',
+          placeholder1: '預約、取消、方便、準時',
+          label2: '學習者程度與情境',
+          default2: 'TOCFL 基礎級｜預約看診與改期情境'
+        }
+      },
+      {
+        id: 'tool-2',
+        number: '02',
+        category: 'core',
+        categoryLabel: '基礎必備',
+        title: '語法點簡報製作提示詞生成器',
+        subtitle: 'Grammar Point Slide Prompt Generator',
+        platform: 'GitHub HTML',
+        platformStyle: 'bg-indigoDeep/10 text-indigoDeep border-indigoDeep/20',
+        targetSkill: '語法教學・句式結構、限制條件與偏誤預防',
+        painPoint: '語法點若只講解句型公式，L2 學習者易出現過度類推或忽略語用限制，備課時需整理正誤例句與引導提問。',
+        defaultUrl: 'https://coct.naer.edu.tw/grammar.jsp',
+        description: '針對目標語法點（如「把」字句、「竟然」、V起來等）自動組裝教學步驟、語用條件、常見偏誤對比與課堂練習提示詞；預設連結為國家教育研究院華語文語料庫語法點分級標準檢索系統。',
+        sandbox: {
+          type: 'grammar-prompt',
+          label1: '目標語法點',
+          placeholder1: '竟然（表示出乎意料）',
+          label2: '母語背景常見偏誤焦點',
+          default2: '誤將「竟然」用於完全正面的期待情境，或與「居然」語氣強度混淆'
+        }
+      },
+      {
+        id: 'tool-3',
+        number: '03',
+        category: 'core',
+        categoryLabel: '基礎必備',
+        title: '生詞示意表徵圖／影片生成器',
+        subtitle: 'Vocabulary Visual & Video Prompt Generator',
+        platform: 'Streamlit Cloud',
+        platformStyle: 'bg-terracottaLight text-terracotta border-terracotta/30',
+        targetSkill: '視覺表徵・具體／抽象詞彙心像建立',
+        painPoint: '抽象動詞、副詞或文化物件缺乏直觀視覺素材，搜尋版權圖庫耗時，且易產生文化刻板印象。',
+        defaultUrl: 'https://lmit.edu.tw/',
+        description: '協助教師將生詞轉化為去文字干擾的視覺構圖指令、分鏡腳本與生成參數，支援批次整理課堂閃卡與短片腳本；預設連結為臺灣華語教育資源中心（LMIT）。',
+        sandbox: {
+          type: 'visual-prompt',
+          label1: '欲視覺化的生詞或動作',
+          placeholder1: '猶豫不決',
+          label2: '視覺風格與畫面比例',
+          default2: '溫暖插畫風・16:9 簡報配圖・無文字干擾'
+        }
+      },
+      {
+        id: 'tool-4',
+        number: '04',
+        category: 'core',
+        categoryLabel: '基礎必備',
+        title: '教材比對資料庫',
+        subtitle: 'Textbook & NAER Level Comparison Portal',
+        platform: 'Streamlit Cloud',
+        platformStyle: 'bg-terracottaLight text-terracotta border-terracotta/30',
+        targetSkill: '課程規劃・跨教材詞彙／語法與等級對照',
+        painPoint: '跨版本教材銜接或對照國家教育研究院華語文能力分級標準時，人工查表容易漏掉詞頻或語法點跨級差異。',
+        defaultUrl: 'https://coct.naer.edu.tw/word.jsp',
+        description: '整合多套華語教材單元索引與等級分級參考比對，快速檢索詞彙／語法點出現冊別、補充延伸詞與跨課複習建議；預設連結為國家教育研究院華語文語料庫詞語分級標準檢索系統。',
+        sandbox: {
+          type: 'textbook-compare',
+          label1: '查詢詞彙、語法或單元關鍵字',
+          placeholder1: '雖然……可是……',
+          label2: '對照級別或教材範圍',
+          default2: '華語文能力測驗進階級・第 1～3 冊對照'
+        }
+      },
+      {
+        id: 'tool-5',
+        number: '05',
+        category: 'core',
+        categoryLabel: '基礎必備',
+        title: 'Information Gap（資訊差）工作單生成器',
+        subtitle: 'Information Gap Worksheet Generator',
+        platform: 'GitHub HTML',
+        platformStyle: 'bg-indigoDeep/10 text-indigoDeep border-indigoDeep/20',
+        targetSkill: '口語互動・雙人／分組資訊互補任務',
+        painPoint: '設計真正的資訊差活動時，需同時製作 A/B 兩份非對稱表格與引導提問，人工排版容易不小心洩漏答案。',
+        defaultUrl: 'https://tocfl.edu.tw/tocfl/',
+        description: '一鍵生成學生 A、學生 B 互補資訊卡、問答句型鷹架與任務檢核表，適合課堂配對活動與口語互動演練；預設連結為國家華語測驗推動工作委員會（TOCFL）官方網站。',
+        sandbox: {
+          type: 'infogap',
+          label1: '資訊差任務主題',
+          placeholder1: '週末火車與高鐵行程安排',
+          label2: '核心互動句型',
+          default2: '請問幾點出發？／哪一種比較快？'
+        }
+      },
+      {
+        id: 'tool-6',
+        number: '06',
+        category: 'advanced',
+        categoryLabel: '進階決勝',
+        title: '漢字部件拆解與筆順辨析工坊',
+        subtitle: 'L2 Hanzi Radical & Stroke Confusion Lab',
+        platform: 'Streamlit Cloud',
+        platformStyle: 'bg-terracottaLight text-terracotta border-terracotta/30',
+        targetSkill: '漢字教學・形聲部件拆解、筆順與形近字辨析',
+        painPoint: '非漢字圈學習者常把形近字（如「已／己／巳」、「辯／辨／瓣／辮」）混為一談，或忽略部件功能與筆順邏輯，導致認讀與書寫受阻。',
+        defaultUrl: 'https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/radical.php',
+        description: '針對 L2 漢字痛點拆解部件功能、標示易錯筆順與形近字對照組，並自動生成課堂辨字練習與記憶口訣提示；預設連結為漢語多功能字庫部件與字形檢索。',
+        sandbox: {
+          type: 'hanzi-analyzer',
+          label1: '待分析漢字或形近字組',
+          placeholder1: '已、己、巳',
+          label2: '辨析焦點',
+          default2: '開口封閉差異、筆畫數與部件功能提醒'
+        }
+      },
+      {
+        id: 'tool-7',
+        number: '07',
+        category: 'advanced',
+        categoryLabel: '進階決勝',
+        title: '華語語用與文化潛台詞解碼器',
+        subtitle: 'Pragmatics & Cultural Implicature Decoder',
+        platform: 'GitHub HTML',
+        platformStyle: 'bg-indigoDeep/10 text-indigoDeep border-indigoDeep/20',
+        targetSkill: '跨文化語用・委婉表達、言外之意與社交分寸',
+        painPoint: 'L2 學習者雖能看懂字面意思，卻常誤解華語交際中的委婉婉拒、保留彈性或禮貌客套（例如「再看看」、「改天一起吃飯」），造成跨文化誤會。',
+        defaultUrl: 'https://dict.revised.moe.edu.tw/',
+        description: '將常見華語社交語句拆解為字面義、言外之意、人際距離影響與合宜回應策略，協助教師設計語用覺察與文化討論活動；預設連結為教育部《重編國語辭典修訂本》。',
+        sandbox: {
+          type: 'pragmatics-sheet',
+          label1: '觀察語句或互動情境',
+          placeholder1: '這個方案我們再討論看看好了',
+          label2: '互動對象與語境',
+          default2: '跨部門合作會議・語氣保留空間'
+        }
+      },
+      {
+        id: 'tool-8',
+        number: '08',
+        category: 'advanced',
+        categoryLabel: '進階決勝',
+        title: '語流連讀與聽辨跟讀備課器',
+        subtitle: 'Connected Speech & Shadowing Prep Studio',
+        platform: 'Streamlit Cloud',
+        platformStyle: 'bg-terracottaLight text-terracotta border-terracotta/30',
+        targetSkill: '聽說整合・連讀變調、詞界切分與跟讀訓練',
+        painPoint: '學習者在母語者自然語速下難以切分詞彙邊界，常因輕聲、變調或連讀現象聽不懂熟悉詞彙，口說也缺乏節奏與重音訓練。',
+        defaultUrl: 'https://asbc.iis.sinica.edu.tw/',
+        description: '針對聽力與口說痛點標註自然語流切分、變調／輕聲提示與分段跟讀腳本，協助教師快速備妥聽辨暖身與跟讀練習材料；預設連結為中央研究院現代漢語平衡語料庫。',
+        sandbox: {
+          type: 'prosody-prep',
+          label1: '聽辨或跟讀目標語句',
+          placeholder1: '你怎麼知道他今天沒來上班？',
+          label2: '聽說訓練焦點',
+          default2: '詞界切分、輕聲弱化與句末語氣節奏'
+        }
+      }
+    ];
+
+    // 應用程式狀態管理
+    const state = {
+      filter: 'all',
+      search: '',
+      customUrls: loadCustomUrls(),
+      activeSandboxToolId: null,
+      lastSandboxOutput: ''
+    };
+
+    // 從 localStorage 讀取自訂網址（含例外處理）
+    function loadCustomUrls() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    // 儲存自訂網址至 localStorage（含例外處理）
+    function saveCustomUrls(customMap) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customMap));
+        return true;
+      } catch (err) {
+        showToast('無法儲存至本機儲存空間，請檢查瀏覽器隱私模式設定。', 'error');
+        return false;
+      }
+    }
+
+    // 取得工具目前生效的網址
+    function getEffectiveUrl(tool) {
+      const custom = state.customUrls[tool.id];
+      return (typeof custom === 'string' && custom.trim()) ? custom.trim() : tool.defaultUrl;
+    }
+
+    // 判斷工具是否已設定自訂網址
+    function isCustomUrl(tool) {
+      const custom = state.customUrls[tool.id];
+      return Boolean(typeof custom === 'string' && custom.trim() && custom.trim() !== tool.defaultUrl);
+    }
+
+    // 觸發按鈕視覺脈衝反應
+    function triggerButtonReaction(el) {
+      if (!el) return;
+      el.classList.remove('btn-react-pulse');
+      void el.offsetWidth;
+      el.classList.add('btn-react-pulse');
+      setTimeout(() => el.classList.remove('btn-react-pulse'), 480);
+    }
+
+    // 顯示非侵入式提示訊息堆疊（禁止使用 alert）
+    function showToast(message, type = 'success') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+
+      const item = document.createElement('div');
+      const isError = type === 'error';
+      const isWarn = type === 'warn';
+      const styleClass = isError
+        ? 'bg-red-800 text-white border-red-900'
+        : isWarn
+          ? 'bg-terracotta text-white border-amber-800'
+          : 'bg-indigoDeep text-white border-indigoDark';
+      const iconChar = isError ? '!' : isWarn ? '↗' : '✓';
+
+      item.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-all duration-200 ${styleClass}`;
+      item.innerHTML = `<span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold shrink-0">${iconChar}</span><span class="leading-snug">${escapeHtml(message)}</span>`;
+
+      stack.appendChild(item);
+      if (stack.children.length > 4) {
+        stack.removeChild(stack.firstElementChild);
+      }
+
+      setTimeout(() => {
+        item.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => {
+          if (item.parentNode === stack) stack.removeChild(item);
+        }, 220);
+      }, 3000);
+    }
+
+    // 複製文字至剪貼簿（相容 iFrame 環境與 prompt 備援）
+    function copyTextToClipboard(text, successMsg = '已複製至剪貼簿', onCopiedCallback = null) {
+      if (!text) return;
+      const done = () => {
+        showToast(successMsg);
+        if (typeof onCopiedCallback === 'function') onCopiedCallback();
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          fallbackCopy(text, successMsg, done);
+        });
+      } else {
+        fallbackCopy(text, successMsg, done);
+      }
+    }
+
+    function fallbackCopy(text, successMsg, done) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          done();
+        } else {
+          window.prompt('請手動複製以下內容：', text);
+          showToast('已開啟手動複製視窗');
+        }
+      } catch (e) {
+        window.prompt('請手動複製以下內容：', text);
+        showToast('已開啟手動複製視窗');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // 判斷是否為尚未替換的範例／佔位網址
+    function isPlaceholderUrl(url) {
+      return /example\.github\.io|tcsl-.*-demo\.streamlit\.app/i.test(url || '');
+    }
+
+    // 開啟外部工具並給予明確回饋
+    function launchToolUrl(url, toolTitle, triggerEl = null) {
+      triggerButtonReaction(triggerEl);
+      if (!isValidHttpUrl(url)) {
+        showToast(`「${toolTitle}」目前網址格式無效，請先修改並儲存`, 'error');
+        return;
+      }
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (win) {
+        showToast(`已在新分頁開啟「${toolTitle}」`);
+      } else {
+        showToast(`已觸發開啟「${toolTitle}」（若遭瀏覽器彈出視窗阻擋，可先複製連結開啟）`, 'warn');
+      }
+    }
+
+    // 更新統計數據
+    function updateStats(visibleCount = TOOLS_DATA.length) {
+      const customCount = TOOLS_DATA.filter(isCustomUrl).length;
+      document.getElementById('statCustomUrls').textContent = `${customCount} / ${TOOLS_DATA.length}`;
+      const badge = document.getElementById('filterCountBadge');
+      if (badge) {
+        badge.textContent = `顯示 ${visibleCount} / ${TOOLS_DATA.length} 項`;
+      }
+    }
+
+    // 渲染工具卡片
+    function renderTools() {
+      const grid = document.getElementById('toolsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const query = state.search.trim().toLowerCase();
+
+      const filtered = TOOLS_DATA.filter((tool) => {
+        const matchCategory = state.filter === 'all' || tool.category === state.filter;
+        const effectiveUrl = getEffectiveUrl(tool);
+        const searchableText = [
+          tool.number,
+          tool.title,
+          tool.subtitle,
+          tool.platform,
+          tool.targetSkill,
+          tool.painPoint,
+          tool.description,
+          tool.categoryLabel,
+          effectiveUrl,
+          customFlagText(tool)
+        ].join(' ').toLowerCase();
+        const matchSearch = !query || searchableText.includes(query);
+        return matchCategory && matchSearch;
+      });
+
+      updateStats(filtered.length);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((tool) => {
+        const effectiveUrl = getEffectiveUrl(tool);
+        const customFlag = isCustomUrl(tool);
+        const statusLabel = customFlag ? '自訂連結' : '預設範例';
+        const statusBadgeClass = customFlag
+          ? 'bg-emerald-50 text-pineAccent border-emerald-200'
+          : 'bg-parchment text-inkMuted border-hairline';
+        const catBadgeStyle = tool.category === 'core'
+          ? 'bg-emerald-50 text-pineAccent border-emerald-200'
+          : 'bg-amber-50 text-terracotta border-amber-200';
+
+        return `
+          <article id="card-${tool.id}" class="bg-white rounded-2xl border border-hairline shadow-editorial hover:shadow-editorialHover hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between overflow-hidden">
+            <div class="p-5 sm:p-6 space-y-4">
+              <!-- 頂部編號、分類與部署平台標籤 -->
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <span class="font-serifTc font-bold text-sm px-2.5 py-0.5 rounded-lg bg-parchment text-indigoDeep border border-hairline">
+                    #${tool.number}
+                  </span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${catBadgeStyle}">
+                    ${tool.categoryLabel}
+                  </span>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${tool.platformStyle}">
+                  ${tool.platform}
+                </span>
+              </div>
+
+              <!-- 工具標題與副標 -->
+              <div>
+                <h3 class="font-serifTc font-bold text-lg sm:text-xl text-indigoDeep leading-snug">
+                  ${escapeHtml(tool.title)}
+                </h3>
+                <p class="text-xs text-inkMuted mt-0.5 font-medium">
+                  ${escapeHtml(tool.subtitle)}
+                </p>
+              </div>
+
+              <!-- 針對 L2 技能與教學痛點 -->
+              <div class="p-3 rounded-xl bg-ivory border border-hairline/90 space-y-1.5">
+                <div class="text-xs font-bold text-indigoDeep flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                  <span>${escapeHtml(tool.targetSkill)}</span>
+                </div>
+                <p class="text-xs text-inkMuted leading-relaxed">
+                  <strong class="text-inkPrimary font-semibold">教學痛點：</strong>${escapeHtml(tool.painPoint)}
+                </p>
+              </div>
+
+              <!-- 工具功能說明 -->
+              <p class="text-xs sm:text-sm text-inkPrimary/90 leading-relaxed">
+                ${escapeHtml(tool.description)}
+              </p>
+
+              <!-- 連結狀態、複製、恢復預設與快速儲存 -->
+              <div class="pt-1 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-[11px] flex-wrap">
+                  <span class="inline-flex items-center gap-1.5 font-medium text-inkMuted">
+                    <span>部署連結：</span>
+                    <span data-status-badge="${tool.id}" class="px-2 py-0.5 rounded-full border font-semibold ${statusBadgeClass}">${statusLabel}</span>
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-reset-single="${tool.id}"
+                      class="reset-single-btn text-inkMuted hover:text-terracotta active:scale-[0.96] font-medium cursor-pointer"
+                    >
+                      恢復預設
+                    </button>
+                    <span class="text-hairline">|</span>
+                    <button
+                      type="button"
+                      data-copy-url="${tool.id}"
+                      class="copy-url-btn px-2 py-0.5 rounded-lg bg-parchment/80 hover:bg-indigoDeep hover:text-white active:scale-[0.96] text-indigoDeep font-semibold transition inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span class="copy-btn-label">複製連結</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    type="url"
+                    aria-label="${escapeAttr(tool.title)} 部署網址"
+                    value="${escapeAttr(effectiveUrl)}"
+                    data-url-input="${tool.id}"
+                    class="single-url-input flex-1 min-w-0 px-3 py-1.5 text-xs rounded-xl border border-hairline bg-parchment/60 text-inkPrimary focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigoDeep/25 focus:border-indigoDeep transition"
+                  />
+                  <button
+                    type="button"
+                    data-save-single="${tool.id}"
+                    class="save-single-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-parchment hover:bg-indigoDeep hover:text-white active:scale-[0.96] text-indigoDeep border border-hairline transition shrink-0 cursor-pointer"
+                  >
+                    <span class="save-btn-label">儲存</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 底部操作列 -->
+            <div class="px-5 sm:px-6 py-3.5 bg-parchment/60 border-t border-hairline flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-sandbox-id="${tool.id}"
+                class="sandbox-btn px-3.5 py-2 rounded-xl border border-indigoDeep/25 bg-white hover:bg-parchment active:scale-[0.97] text-indigoDeep text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>沙盒預覽</span>
+              </button>
+
+              <button
+                type="button"
+                data-open-tool="${tool.id}"
+                class="open-tool-btn px-4 py-2 rounded-xl bg-indigoDeep hover:bg-indigoDark active:scale-[0.97] text-white text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <span>開啟工具 ↗</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      bindCardEvents();
+    }
+
+    function customFlagText(tool) {
+      return isCustomUrl(tool) ? '自訂連結' : '預設範例';
+    }
+
+    // 儲存單一卡片網址的共用函式（支援按鈕點擊與 Enter 鍵）
+    function handleSaveSingleUrl(toolId, triggerBtn = null) {
+      const tool = TOOLS_DATA.find((t) => t.id === toolId);
+      const input = document.querySelector(`input[data-url-input="${toolId}"]`);
+      if (!tool || !input) return;
+
+      const val = input.value.trim();
+      if (!val || !isValidHttpUrl(val)) {
+        input.classList.add('border-red-500', 'ring-2', 'ring-red-200');
+        showToast(`「${tool.title}」網址格式無效，請以 http:// 或 https:// 開頭`, 'error');
+        return;
+      }
+
+      input.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
+      if (val === tool.defaultUrl) {
+        delete state.customUrls[toolId];
+      } else {
+        state.customUrls[toolId] = val;
+      }
+
+      if (saveCustomUrls(state.customUrls)) {
+        triggerButtonReaction(triggerBtn);
+        if (triggerBtn) {
+          const label = triggerBtn.querySelector('.save-btn-label');
+          const orig = label ? label.textContent : '儲存';
+          if (label) label.textContent = '已儲存 ✓';
+          triggerBtn.classList.add('bg-pineAccent', 'text-white', 'border-pineAccent');
+          setTimeout(() => {
+            if (label) label.textContent = orig;
+            triggerBtn.classList.remove('bg-pineAccent', 'text-white', 'border-pineAccent');
+          }, 1200);
+        }
+        showToast(`已儲存「#${tool.number} ${tool.title}」連結（${isCustomUrl(tool) ? '自訂連結' : '預設範例'}）`);
+        renderTools();
+      }
+    }
+
+    // 綁定卡片內部事件
+    function bindCardEvents() {
+      document.querySelectorAll('.copy-url-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const toolId = btn.getAttribute('data-copy-url');
+          const tool = TOOLS_DATA.find((t) => t.id === toolId);
+          const input = document.querySelector(`input[data-url-input="${toolId}"]`);
+          const url = (input ? input.value.trim() : '') || (tool ? getEffectiveUrl(tool) : '');
+          triggerButtonReaction(btn);
+          copyTextToClipboard(url, `已複製「#${tool ? tool.number : ''}」連結`, () => {
+            const label = btn.querySelector('.copy-btn-label');
+            const orig = label ? label.textContent : '複製連結';
+            if (label) label.textContent = '已複製 ✓';
+            btn.classList.add('bg-pineAccent', 'text-white');
+            setTimeout(() => {
+              if (label) label.textContent = orig;
+              btn.classList.remove('bg-pineAccent', 'text-white');
+            }, 1300);
+          });
+        });
+      });
+
+      document.querySelectorAll('.reset-single-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const toolId = btn.getAttribute('data-reset-single');
+          const tool = TOOLS_DATA.find((t) => t.id === toolId);
+          if (!tool) return;
+          triggerButtonReaction(btn);
+          delete state.customUrls[toolId];
+          saveCustomUrls(state.customUrls);
+          showToast(`已恢復「#${tool.number} ${tool.title}」預設範例連結`);
+          renderTools();
+        });
+      });
+
+      document.querySelectorAll('.save-single-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const toolId = btn.getAttribute('data-save-single');
+          handleSaveSingleUrl(toolId, btn);
+        });
+      });
+
+      document.querySelectorAll('.single-url-input').forEach((input) => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const toolId = input.getAttribute('data-url-input');
+            const saveBtn = document.querySelector(`button[data-save-single="${toolId}"]`);
+            handleSaveSingleUrl(toolId, saveBtn);
+          }
+        });
+      });
+
+      document.querySelectorAll('.sandbox-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-sandbox-id');
+          triggerButtonReaction(btn);
+          openSandboxModal(id);
+        });
+      });
+
+      document.querySelectorAll('.open-tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-open-tool');
+          const tool = TOOLS_DATA.find((t) => t.id === id);
+          if (!tool) return;
+          launchToolUrl(getEffectiveUrl(tool), tool.title, btn);
+        });
+      });
+    }
+
+    // 簡易網址格式驗證
+    function isValidHttpUrl(str) {
+      try {
+        const u = new URL(str);
+        return u.protocol === 'http:' || u.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }
+
+    // 開啟內建互動沙盒 Modal
+    function openSandboxModal(toolId) {
+      const tool = TOOLS_DATA.find((t) => t.id === toolId);
+      if (!tool) return;
+
+      state.activeSandboxToolId = toolId;
+      const modal = document.getElementById('sandboxModal');
+      const badge = document.getElementById('modalBadge');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+      const openTabBtn = document.getElementById('modalOpenTabBtn');
+
+      badge.textContent = `#${tool.number} · ${tool.categoryLabel} · ${tool.platform}`;
+      title.textContent = tool.title;
+      openTabBtn.setAttribute('data-target-url', getEffectiveUrl(tool));
+      openTabBtn.setAttribute('data-target-title', tool.title);
+
+      body.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-parchment border border-hairline text-xs text-inkMuted leading-relaxed">
+          <strong class="text-indigoDeep">沙盒說明：</strong>此為首頁內建備課工作流模擬器，可快速草擬教學提示詞或辨析重點；若需完整資料庫查詢或媒體生成，請點選右下角「在新分頁開啟」。
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-indigoDeep mb-1" for="sbInput1">${escapeHtml(tool.sandbox.label1)}</label>
+            <input
+              id="sbInput1"
+              type="text"
+              value="${escapeAttr(tool.sandbox.placeholder1)}"
+              class="w-full px-3 py-2 rounded-xl border border-hairline bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigoDeep/25"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-indigoDeep mb-1" for="sbInput2">${escapeHtml(tool.sandbox.label2)}</label>
+            <input
+              id="sbInput2"
+              type="text"
+              value="${escapeAttr(tool.sandbox.default2)}"
+              class="w-full px-3 py-2 rounded-xl border border-hairline bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigoDeep/25"
+            />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            id="resetSandboxFieldsBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl border border-hairline bg-white hover:bg-parchment active:scale-[0.97] text-xs font-medium text-inkMuted cursor-pointer"
+          >
+            重設範例輸入
+          </button>
+          <button
+            id="generateSandboxBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-indigoDeep hover:bg-indigoDark active:scale-[0.97] text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            產生備課草稿
+          </button>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-inkMuted mb-1.5">備課產出草稿</div>
+          <pre id="sandboxOutputBox" class="p-4 rounded-xl bg-white border border-hairline text-xs sm:text-sm text-inkPrimary whitespace-pre-wrap leading-relaxed font-sansTc"></pre>
+        </div>
+      `;
+
+      const generateFn = (btnEl = null) => {
+        triggerButtonReaction(btnEl);
+        const v1 = document.getElementById('sbInput1').value.trim() || tool.sandbox.placeholder1;
+        const v2 = document.getElementById('sbInput2').value.trim() || tool.sandbox.default2;
+        const output = buildSandboxOutput(tool.sandbox.type, v1, v2);
+        state.lastSandboxOutput = output;
+        document.getElementById('sandboxOutputBox').textContent = output;
+        if (btnEl) {
+          showToast(`已更新「#${tool.number}」沙盒草稿`);
+        }
+      };
+
+      document.getElementById('generateSandboxBtn').addEventListener('click', (e) => {
+        generateFn(e.currentTarget);
+      });
+
+      document.getElementById('resetSandboxFieldsBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        document.getElementById('sbInput1').value = tool.sandbox.placeholder1;
+        document.getElementById('sbInput2').value = tool.sandbox.default2;
+        generateFn();
+        showToast('已還原沙盒預設範例欄位');
+      });
+
+      generateFn();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // 依各工具類型生成備課草稿內容
+    function buildSandboxOutput(type, v1, v2) {
+      switch (type) {
+        case 'vocab-prompt':
+          return [
+            `【生詞簡報 AI 提示詞草稿】`,
+            `請為華語課製作生詞教學簡報，設定條件為：${v2}。`,
+            `目標生詞：${v1}`,
+            `每詞請依序呈現：1) 正體字與注音／拼音 2) 詞性與核心語義 3) 貼近日常的雙向例句 4) 常見搭配詞或易混詞提醒，最後附 3 題情境選擇練習。`
+          ].join('\n');
+
+        case 'grammar-prompt':
+          return [
+            `【語法點簡報 AI 提示詞草稿】`,
+            `請設計語法點「${v1}」的課堂簡報架構，特別留意：${v2}。`,
+            `建議結構：1) 情境對話引出句型 2) 結構拆解與語序規則 3) 語用限制（何時可用／不可用） 4) 偏誤診斷（❌ vs. ✅） 5) 半控制式造句與口頭問答任務。`
+          ].join('\n');
+
+        case 'visual-prompt':
+          return [
+            `【生詞視覺表徵提示詞草稿】`,
+            `目標詞彙／概念：${v1}`,
+            `視覺設定：${v2}`,
+            `畫面描述建議：描繪清楚的人物肢體神態與生活場景線索，避免出現中文或外文字幕；若製作短片，建議以「猶豫／遲疑神態 → 思考權衡 → 做出決定」三段 5 秒鏡頭呈現。`
+          ].join('\n');
+
+        case 'textbook-compare':
+          return [
+            `【教材與等級比對檢索摘要】`,
+            `查詢項目：${v1}`,
+            `參考級別：${v2}`,
+            `備課比對建議：1) 核對目標詞彙／語法點在現行主教材與分級詞表中的所在階段 2) 整理先備詞彙清單，避免例句出現超綱生詞 3) 規劃跨單元螺旋複習活動。`
+          ].join('\n');
+
+        case 'infogap':
+          return [
+            `【Information Gap 雙人工作單草稿】`,
+            `任務主題：${v1}`,
+            `核心句型：${v2}`,
+            `• 學生 A 資訊卡：掌握部分時間／地點／票價資訊，需向學生 B 提問補齊缺漏欄位。`,
+            `• 學生 B 資訊卡：掌握另一部分條件與限制，需回答學生 A 並確認雙方共識。`,
+            `• 課堂檢核：完成完整行程表後，兩人需用目標句型說明選擇理由。`
+          ].join('\n');
+
+        case 'hanzi-analyzer':
+          return [
+            `【漢字部件拆解與筆順辨析摘要】`,
+            `目標字群：${v1}`,
+            `辨析焦點：${v2}`,
+            `備課提醒：逐字拆解部件功能（如形符表意、聲符表音或部件組合關係），列出學習者最容易寫錯的筆畫順序與形近字對照，並設計 1 分鐘快速辨字搶答。`
+          ].join('\n');
+
+        case 'pragmatics-sheet':
+          return [
+            `【語用情境與文化潛台詞對照表】`,
+            `觀察語句：${v1}`,
+            `互動關係：${v2}`,
+            `• 字面意義：表面上看似保留彈性或客氣邀約。`,
+            `• 潛在語用意圖：在「${v2}」脈絡下，可能是委婉推辭、尚未定案或禮貌寒暄，不宜直接當作確定承諾。`,
+            `• 教學活動：引導學生比較直述與委婉表達的語氣差異，並練習合宜的接話回應。`
+          ].join('\n');
+
+        case 'prosody-prep':
+        default:
+          return [
+            `【聽力／口說聽辨與自然連讀備課腳本】`,
+            `訓練語句：${v1}`,
+            `訓練焦點：${v2}`,
+            `備課步驟：1) 標示變調、輕聲與語流連讀位置 2) 先進行無文本聽辨與詞界切分 3) 帶入分段跟讀（Shadowing）與重音節奏練習，最後讓學生錄音自我檢核。`
+          ].join('\n');
+      }
+    }
+
+    // 開啟批次網址管理 Modal
+    function openUrlManagerModal() {
+      const modal = document.getElementById('urlManagerModal');
+      const list = document.getElementById('urlManagerList');
+
+      list.innerHTML = TOOLS_DATA.map((tool) => {
+        const currentVal = getEffectiveUrl(tool);
+        return `
+          <div class="p-3.5 rounded-xl bg-white border border-hairline flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <div class="sm:w-56 shrink-0">
+              <div class="text-xs font-bold text-indigoDeep">#${tool.number} ${escapeHtml(tool.title)}</div>
+              <div class="text-[11px] text-inkMuted">${tool.platform} · 預設：${escapeHtml(truncateMiddle(tool.defaultUrl, 28))}</div>
+            </div>
+            <input
+              type="url"
+              data-manager-input="${tool.id}"
+              value="${escapeAttr(currentVal)}"
+              class="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl border border-hairline bg-ivory focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigoDeep/25"
+            />
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function truncateMiddle(str, maxLen) {
+      if (!str || str.length <= maxLen) return str;
+      const half = Math.floor((maxLen - 1) / 2);
+      return str.slice(0, half) + '…' + str.slice(str.length - half);
+    }
+
+    // HTML 跳脫工具函式
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // 初始化全站事件監聽
+    function initApp() {
+      const filterLabels = {
+        all: '全部工具 (8)',
+        core: '基礎必備 5 項',
+        advanced: '進階決勝 3 項'
+      };
+
+      // 分類按鈕切換
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.getAttribute('data-filter');
+          triggerButtonReaction(btn);
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            if (active) {
+              b.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-[0.97] bg-indigoDeep text-white cursor-pointer';
+            } else {
+              b.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-[0.97] bg-parchment text-inkPrimary hover:bg-hairline/70 cursor-pointer';
+            }
+          });
+          renderTools();
+          showToast(`已切換至「${filterLabels[state.filter] || '全部工具'}」`);
+        });
+      });
+
+      // 搜尋輸入與清除按鈕
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.search.trim());
+        renderTools();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        triggerButtonReaction(clearSearchBtn);
+        state.search = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderTools();
+        searchInput.focus();
+        showToast('已清除搜尋關鍵字');
+      });
+
+      // 清除篩選
+      document.getElementById('clearFilterBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        state.filter = 'all';
+        state.search = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const isAll = b.getAttribute('data-filter') === 'all';
+          b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+          if (isAll) {
+            b.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-[0.97] bg-indigoDeep text-white cursor-pointer';
+          } else {
+            b.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-[0.97] bg-parchment text-inkPrimary hover:bg-hairline/70 cursor-pointer';
+          }
+        });
+        renderTools();
+        showToast('已顯示全部 8 項工具');
+      });
+
+      // 折疊串接說明面板
+      const guidePanel = document.getElementById('guidePanel');
+      const toggleGuideBtn = document.getElementById('toggleGuideBtn');
+      const toggleGuideLabel = document.getElementById('toggleGuideLabel');
+      const syncGuideState = (isOpen) => {
+        guidePanel.classList.toggle('hidden', !isOpen);
+        toggleGuideBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen) {
+          toggleGuideBtn.classList.add('bg-parchment', 'border-indigoDeep/40');
+          if (toggleGuideLabel) toggleGuideLabel.textContent = '收合說明';
+        } else {
+          toggleGuideBtn.classList.remove('bg-parchment', 'border-indigoDeep/40');
+          if (toggleGuideLabel) toggleGuideLabel.textContent = '使用說明';
+        }
+      };
+
+      toggleGuideBtn.addEventListener('click', () => {
+        triggerButtonReaction(toggleGuideBtn);
+        const nextOpen = guidePanel.classList.contains('hidden');
+        syncGuideState(nextOpen);
+        showToast(nextOpen ? '已展開串接設定使用說明' : '已收合使用說明');
+      });
+      document.getElementById('closeGuideBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        syncGuideState(false);
+        showToast('已關閉使用說明');
+      });
+
+      // 沙盒 Modal 關閉、複製與在新分頁開啟
+      const sandboxModal = document.getElementById('sandboxModal');
+      document.getElementById('closeModalBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        sandboxModal.classList.add('hidden');
+        sandboxModal.classList.remove('flex');
+        showToast('已關閉沙盒預覽');
+      });
+      sandboxModal.addEventListener('click', (e) => {
+        if (e.target === sandboxModal) {
+          sandboxModal.classList.add('hidden');
+          sandboxModal.classList.remove('flex');
+        }
+      });
+      document.getElementById('copySandboxOutputBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        const text = document.getElementById('sandboxOutputBox').textContent || state.lastSandboxOutput;
+        copyTextToClipboard(text, '已複製提示詞／備課結果');
+      });
+      document.getElementById('modalOpenTabBtn').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const url = btn.getAttribute('data-target-url');
+        const toolTitle = btn.getAttribute('data-target-title') || '獨立工具';
+        launchToolUrl(url, toolTitle, btn);
+      });
+
+      // 批次網址管理與 JSON 匯入匯出 Modal
+      const urlManagerModal = document.getElementById('urlManagerModal');
+      document.getElementById('openAllConfigBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        openUrlManagerModal();
+        showToast('已開啟網址管理與匯入匯出視窗');
+      });
+      document.getElementById('closeUrlManagerBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        urlManagerModal.classList.add('hidden');
+        urlManagerModal.classList.remove('flex');
+        showToast('已關閉網址管理視窗');
+      });
+      urlManagerModal.addEventListener('click', (e) => {
+        if (e.target === urlManagerModal) {
+          urlManagerModal.classList.add('hidden');
+          urlManagerModal.classList.remove('flex');
+        }
+      });
+
+      // 匯出 JSON 設定檔
+      document.getElementById('exportJsonBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          urls: TOOLS_DATA.reduce((acc, tool) => {
+            acc[tool.id] = getEffectiveUrl(tool);
+            return acc;
+          }, {})
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        try {
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = 'tcsl-prep-hub-urls.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(blobUrl);
+          showToast('已匯出 tcsl-prep-hub-urls.json 設定檔');
+        } catch (err) {
+          copyTextToClipboard(jsonStr, '已將 JSON 設定複製至剪貼簿');
+        }
+      });
+
+      // 匯入 JSON 設定檔
+      const importFileInput = document.getElementById('importJsonFileInput');
+      document.getElementById('triggerImportJsonBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || '{}'));
+            const sourceMap = (parsed && typeof parsed.urls === 'object' && parsed.urls !== null) ? parsed.urls : parsed;
+            if (!sourceMap || typeof sourceMap !== 'object') {
+              showToast('JSON 格式不符合預期', 'error');
+              return;
+            }
+            const nextCustom = {};
+            let appliedCount = 0;
+            TOOLS_DATA.forEach((tool) => {
+              const candidate = String(sourceMap[tool.id] || '').trim();
+              if (candidate && isValidHttpUrl(candidate)) {
+                const inputEl = document.querySelector(`[data-manager-input="${tool.id}"]`);
+                if (inputEl) inputEl.value = candidate;
+                if (candidate !== tool.defaultUrl) {
+                  nextCustom[tool.id] = candidate;
+                }
+                appliedCount += 1;
+              }
+            });
+            if (appliedCount === 0) {
+              showToast('JSON 中未找到有效網址', 'error');
+              return;
+            }
+            state.customUrls = nextCustom;
+            saveCustomUrls(state.customUrls);
+            renderTools();
+            showToast(`已匯入並套用 ${appliedCount} 項工具網址`);
+          } catch (err) {
+            showToast('JSON 解析失敗，請確認檔案格式', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('saveUrlManagerBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        const nextCustom = {};
+        let hasInvalid = false;
+
+        document.querySelectorAll('[data-manager-input]').forEach((input) => {
+          const id = input.getAttribute('data-manager-input');
+          const tool = TOOLS_DATA.find((t) => t.id === id);
+          const val = input.value.trim();
+          if (!val || !isValidHttpUrl(val)) {
+            hasInvalid = true;
+            input.classList.add('border-red-500');
+            return;
+          }
+          input.classList.remove('border-red-500');
+          if (tool && val !== tool.defaultUrl) {
+            nextCustom[id] = val;
+          }
+        });
+
+        if (hasInvalid) {
+          showToast('部分網址格式不正確，請檢查 http:// 或 https:// 開頭', 'error');
+          return;
+        }
+
+        state.customUrls = nextCustom;
+        if (saveCustomUrls(state.customUrls)) {
+          showToast('已儲存全部工具網址設定');
+          urlManagerModal.classList.add('hidden');
+          urlManagerModal.classList.remove('flex');
+          renderTools();
+        }
+      });
+
+      document.getElementById('managerResetBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        state.customUrls = {};
+        saveCustomUrls({});
+        document.querySelectorAll('[data-manager-input]').forEach((input) => {
+          const id = input.getAttribute('data-manager-input');
+          const tool = TOOLS_DATA.find((t) => t.id === id);
+          if (tool) {
+            input.value = tool.defaultUrl;
+            input.classList.remove('border-red-500');
+          }
+        });
+        renderTools();
+        showToast('已重設所有預設連結');
+      });
+
+      // 首頁摘要區重設所有預設連結
+      document.getElementById('resetAllUrlsBtn').addEventListener('click', (e) => {
+        triggerButtonReaction(e.currentTarget);
+        state.customUrls = {};
+        saveCustomUrls({});
+        showToast('已重設所有預設連結');
+        renderTools();
+      });
+
+      // ESC 鍵關閉開啟中的 Modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const wasSandbox = !sandboxModal.classList.contains('hidden');
+          const wasManager = !urlManagerModal.classList.contains('hidden');
+          sandboxModal.classList.add('hidden');
+          sandboxModal.classList.remove('flex');
+          urlManagerModal.classList.add('hidden');
+          urlManagerModal.classList.remove('flex');
+          if (wasSandbox || wasManager) {
+            showToast('已關閉彈出視窗');
+          }
+        }
+      });
+
+      renderTools();
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
